@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Humanizer - Improve Your Communication</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Modern Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark gradient-nav sticky-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand brand-animate" href="/">
+                <span class="brand-icon" aria-hidden="true">
+                    <span class="logo-orb"></span>
+                    <span class="logo-ring ring-1"></span>
+                    <span class="logo-ring ring-2"></span>
+                </span>
+                <span class="brand-text">AI Humanizer</span>
+            </a>
+            <span class="navbar-text tagline">Make AI writing feel alive and human</span>
+            
+            <!-- User Menu -->
+            <div class="ms-auto">
+                {% if session.get('user_id') %}
+                <div class="d-flex align-items-center gap-3">
+                    <span class="text-light">Welcome, {{ session.get('username') }}!</span>
+                    <a href="/logout" class="btn btn-outline-light btn-sm">Logout</a>
+                </div>
+                {% else %}
+                <div class="d-flex gap-2">
+                    <a href="/login" class="btn btn-outline-light btn-sm">Login</a>
+                    <a href="/signup" class="btn btn-light btn-sm">Sign Up</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <!-- Animated Background -->
+        <div class="animated-bg"></div>
+        
+        <div class="container-fluid py-5 position-relative">
+            <div class="row">
+                <!-- Main Content -->
+                <div class="col-lg-8">
+                    <!-- Input Section -->
+                    <div class="modern-card analysis-card">
+                        <div class="card-header-modern">
+                            <div class="header-icon">
+                                <svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-search"></use></svg>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">Humanizer Input</h5>
+                                <p class="header-subtitle">Paste text or upload a file to humanize it instantly</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <textarea id="inputText" class="modern-textarea input-textarea" 
+                                      placeholder="Paste your text here and watch the magic happen..." rows="12"></textarea>
+                            <div class="upload-row">
+                                <label class="upload-control" for="fileInput">
+                                    <span class="upload-icon">
+                                        <svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-upload"></use></svg>
+                                    </span>
+                                    <span class="upload-text">Upload File</span>
+                                    <input id="fileInput" type="file" accept=".txt,.md,.rtf,.csv,.pdf,text/plain,application/pdf">
+                                </label>
+                                <p class="upload-hint">TXT, MD, RTF, CSV, PDF</p>
+                            </div>
+                            <div class="button-group mt-4">
+                                <button class="btn btn-gradient-primary w-100 btn-modern" onclick="humanizeText()">
+                                    <span class="btn-icon"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-wand"></use></svg></span>
+                                    <span>Humanize Now</span>
+                                </button>
+                                <button class="btn btn-gradient-secondary w-100 btn-modern" onclick="clearText()">
+                                    <span class="btn-icon"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-eraser"></use></svg></span>
+                                    <span>Clear</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Humanization Section -->
+                    <div class="modern-card humanize-card">
+                        <div class="card-header-modern success">
+                            <div class="header-icon">
+                                <svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-wand"></use></svg>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">Humanize Your Text</h5>
+                                <p class="header-subtitle">Choose your perfect tone</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="tone-selector mb-4">
+                                <label class="form-label tone-label">Select Your Tone:</label>
+                                <div class="tone-options">
+                                    <div class="tone-option">
+                                        <input type="radio" class="tone-radio" name="tone" id="professional" value="professional" checked>
+                                        <label class="tone-choice professional-tone" for="professional">
+                                            <span class="tone-emoji"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-briefcase"></use></svg></span>
+                                            <span class="tone-name">Professional</span>
+                                            <span class="tone-desc">Business-appropriate</span>
+                                        </label>
+                                    </div>
+
+                                    <div class="tone-option">
+                                        <input type="radio" class="tone-radio" name="tone" id="friendly" value="friendly">
+                                        <label class="tone-choice friendly-tone" for="friendly">
+                                            <span class="tone-emoji"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-smile"></use></svg></span>
+                                            <span class="tone-name">Friendly</span>
+                                            <span class="tone-desc">Conversational</span>
+                                        </label>
+                                    </div>
+
+                                    <div class="tone-option">
+                                        <input type="radio" class="tone-radio" name="tone" id="romantic" value="romantic">
+                                        <label class="tone-choice romantic-tone" for="romantic">
+                                            <span class="tone-emoji"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-heart"></use></svg></span>
+                                            <span class="tone-name">Romantic</span>
+                                            <span class="tone-desc">Expressive & warm</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-check mb-4 openai-check">
+                                <input class="form-check-input" type="checkbox" id="useOpenAI">
+                                <label class="form-check-label" for="useOpenAI">
+                                    <span class="check-icon"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-bolt"></use></svg></span> Use Advanced OpenAI API
+                                </label>
+                            </div>
+
+                            <button class="btn btn-gradient-success w-100 btn-modern btn-large" onclick="humanizeText()">
+                                <span class="btn-icon"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-wand"></use></svg></span>
+                                <span>Humanize Text</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Humanized Output -->
+                    <div id="humanizeResults" class="modern-card output-card" style="display:none;">
+                        <div class="card-header-modern success">
+                            <div class="header-icon">
+                                <svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-file"></use></svg>
+                            </div>
+                            <div>
+                                <h5 class="mb-0">Your Humanized Text</h5>
+                                <p class="header-subtitle">Ready to use and share</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="human-badge">
+                                <span class="badge-label">Humanized</span>
+                                <span class="badge-metric">0% AI</span>
+                                <span class="badge-divider">•</span>
+                                <span class="badge-metric">100% Human</span>
+                            </div>
+                            <textarea id="outputText" class="modern-textarea output-textarea" readonly rows="8"></textarea>
+                            <div class="button-group mt-4">
+                                <button class="btn btn-gradient-primary w-100 btn-modern" onclick="copyToClipboard()">
+                                    <span class="btn-icon"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-copy"></use></svg></span>
+                                    <span>Copy to Clipboard</span>
+                                </button>
+                                <button class="btn btn-gradient-info w-100 btn-modern" onclick="saveToHistory()">
+                                    <span class="btn-icon"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-bookmark"></use></svg></span>
+                                    <span>Save to History</span>
+                                </button>
+                            </div>
+                            <div class="improvements-section mt-4">
+                                <h6 class="improvements-title"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-stars"></use></svg> Improvements Made</h6>
+                                <ul id="improvementsList" class="improvements-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- History Dashboard -->
+                <div class="modern-card history-card">
+                    <div class="card-header-modern">
+                        <div class="header-icon">
+                            <svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-history"></use></svg>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">Recent History</h5>
+                            <p class="header-subtitle">Your recent transformations</p>
+                        </div>
+                    </div>
+                    <div class="card-body history-body">
+                        <div id="historyList" class="history-items"></div>
+                    </div>
+                    <div class="card-footer-modern">
+                        <button class="btn btn-gradient-danger w-100 btn-modern btn-small" onclick="clearHistory()">
+                            <span class="btn-icon"><svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-trash"></use></svg></span>
+                            <span>Clear All</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Info Card -->
+                <div class="modern-card info-card">
+                    <div class="card-header-modern info">
+                        <div class="header-icon">
+                            <svg class="ui-icon"><use href="{{ url_for('static', filename='icons/ui-icons.svg') }}#icon-info"></use></svg>
+                        </div>
+                        <div>
+                            <h5 class="mb-0">How It Works</h5>
+                            <p class="header-subtitle">Simple 4-step process</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="steps-list">
+                            <div class="step-item step-1">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <strong>Write</strong>
+                                    <p>Paste your text</p>
+                                </div>
+                            </div>
+                            <div class="step-item step-2">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <strong>Analyze</strong>
+                                    <p>Get insights</p>
+                                </div>
+                            </div>
+                            <div class="step-item step-3">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <strong>Choose</strong>
+                                    <p>Pick your tone</p>
+                                </div>
+                            </div>
+                            <div class="step-item step-4">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <strong>Share</strong>
+                                    <p>Copy & use</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="spinner-overlay">
+        <div class="loading-container">
+            <div class="spinner-globe"></div>
+            <p class="loading-text">Processing your text...</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.0.379/pdf.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
